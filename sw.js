@@ -1,13 +1,25 @@
-// PROGYM · service worker (versie 915b640e38b2): bewaart de versleutelde app op het toestel, zodat ze ook zonder verbinding opent.
-const CACHE = 'progym-915b640e38b2';
+// PROGYM · service worker (versie 2e4f3db2f980): bewaart de versleutelde app op het toestel, zodat ze ook zonder verbinding opent.
+const CACHE = 'progym-2e4f3db2f980', MEDIA = 'progym-media-b83a129111';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('progym-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('progym-') && k !== CACHE && k !== 'progym-remind' && k !== MEDIA).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
+
+async function video(req, cache) {
+  const url = req.url.split('?')[0], range = req.headers.get('range');
+  let full = await cache.match(url);
+  if (!full) { const res = await fetch(url).catch(() => null); if (!res) return new Response('Geen verbinding', { status: 503 }); if (res.status !== 200) return res; await cache.put(url, res.clone()).catch(() => {}); full = res; }
+  if (!range) return full;
+  const buf = await full.arrayBuffer(), m = /bytes=(\d*)-(\d*)/.exec(range) || [], n = buf.byteLength;
+  let from = m[1] ? +m[1] : Math.max(0, n - (+m[2] || 0)), to = m[1] && m[2] ? Math.min(+m[2], n - 1) : n - 1;
+  if (!(from <= to) || from >= n) return new Response(null, { status: 416, headers: { 'content-range': 'bytes */' + n } });
+  return new Response(buf.slice(from, to + 1), { status: 206, headers: { 'content-type': 'video/mp4', 'content-length': String(to - from + 1), 'content-range': 'bytes ' + from + '-' + to + '/' + n, 'accept-ranges': 'bytes' } });
+}
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  if (new URL(req.url).pathname.endsWith('.mp4')) { e.respondWith(caches.open(MEDIA).then((c) => video(req, c))); return; }
   e.respondWith(caches.open(CACHE).then(async (cache) => {
     const net = fetch(req, req.mode === 'navigate' ? { cache: 'no-store' } : undefined).then((res) => { if (res && res.ok) cache.put(req.mode === 'navigate' ? './index.html' : req, res.clone()); return res; }).catch(() => null);
     // De app zelf (index.html): eerst het netwerk, zodat je na een update meteen de nieuwste versie ziet. Geen verbinding of trager
