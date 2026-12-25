@@ -1,6 +1,6 @@
-// PROGYM · service worker (versie c8fd0dac7fed): bewaart de versleutelde app op het toestel, zodat ze ook zonder verbinding opent.
-const CACHE = 'progym-c8fd0dac7fed', MEDIA = 'progym-media-b902cf619a';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './assets/decor/poort-staand.webp', './assets/decor/poort-liggend.webp'];
+// PROGYM · service worker (versie 2d6019f71509): bewaart de versleutelde app op het toestel, zodat ze ook zonder verbinding opent.
+const CACHE = 'progym-2d6019f71509', MEDIA = 'progym-media-1451029c2a';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './assets/film/deur-staand.webp', './assets/film/deur-liggend.webp'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('progym-') && k !== CACHE && k !== 'progym-remind' && k !== MEDIA).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
