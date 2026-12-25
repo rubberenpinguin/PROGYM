@@ -1,5 +1,5 @@
-// PROGYM · service worker (versie 8f1dc90a454a): bewaart de versleutelde app op het toestel, zodat ze ook zonder verbinding opent.
-const CACHE = 'progym-8f1dc90a454a', MEDIA = 'progym-media-b902cf619a';
+// PROGYM · service worker (versie f738ec12a40e): bewaart de versleutelde app op het toestel, zodat ze ook zonder verbinding opent.
+const CACHE = 'progym-f738ec12a40e', MEDIA = 'progym-media-b902cf619a';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './assets/decor/poort-staand.webp', './assets/decor/poort-liggend.webp'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
