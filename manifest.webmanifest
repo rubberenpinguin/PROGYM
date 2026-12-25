@@ -12,8 +12,8 @@
     "standalone"
   ],
   "orientation": "portrait",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#070504",
+  "theme_color": "#070504",
   "categories": [
     "health",
     "fitness",
